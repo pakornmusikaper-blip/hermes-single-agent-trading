@@ -576,6 +576,14 @@ class TradingWorkflow:
         """Parse and structure persona response"""
         content = response.get("content", "")
 
+        # Strip <think>...</think> blocks (MiniMax emits reasoning before JSON)
+        import re
+        content = re.sub(r'<think>.*?</think>', '', content, flags=re.DOTALL).strip()
+        # Strip markdown code blocks (```json ... ```)
+        content = re.sub(r'^```json\s*', '', content).strip()
+        content = re.sub(r'^```\s*', '', content).strip()
+        content = re.sub(r'\s*```$', '', content).strip()
+
         if not content:
             logger.warning(f"Empty response from persona {persona_type.value}")
             return {
@@ -586,6 +594,9 @@ class TradingWorkflow:
 
         # Try to parse as JSON
         try:
+            # Sanitize: remove control characters except newlines/tabs
+            import re
+            content = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', '', content)
             result = json.loads(content)
             # Ensure ticker and date are in result
             if "ticker" not in result:

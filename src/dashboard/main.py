@@ -25,6 +25,7 @@ from src.hermes_agent import HermesAgent
 from src.persona_manager import PersonaManager
 from src.trading_workflow import TradingWorkflow
 from src.persona_definitions import PERSONA_DEFINITIONS, PERSONA_REGISTRY, WORKFLOW_ORDER, PersonaType
+from src.feedback import FeedbackOrchestrator
 
 # ============================================================================
 # FastAPI App Setup
@@ -51,6 +52,17 @@ _sessions: dict[str, dict] = {}
 # Store WebSocket connections per session
 _ws_connections: dict[str, list[WebSocket]] = {}
 
+# Feedback system orchestrator
+_orchestrator: Optional[FeedbackOrchestrator] = None
+
+
+def get_orchestrator() -> FeedbackOrchestrator:
+    """Lazy-init orchestrator (needs project_root set first)."""
+    global _orchestrator
+    if _orchestrator is None:
+        _orchestrator = FeedbackOrchestrator(workspace_dir=str(_project_root / "workspaces"))
+    return _orchestrator
+
 
 # ============================================================================
 # Pydantic Models
@@ -67,6 +79,26 @@ class AnalysisResponse(BaseModel):
     session_id: str
     status: str
     message: str
+
+
+# Feedback system models
+class OpenTradeRequest(BaseModel):
+    session_id: Optional[str] = None  # Optional: from completed analysis session
+    action: Optional[str] = None      # BUY / SELL (standalone mode)
+    ticker: Optional[str] = None     # e.g. GLD (standalone mode)
+    confidence: Optional[float] = None
+    entry_price: Optional[float] = None   # (standalone mode)
+    stop_loss: Optional[float] = None
+    take_profit_1: Optional[float] = None
+    take_profit_2: Optional[float] = None
+    reasoning: Optional[str] = None
+
+
+class CloseTradeRequest(BaseModel):
+    trade_id: str
+    exit_price: float
+    reason: str = "MANUAL"  # STOP_LOSS, TAKE_PROFIT, TIME_EXIT, MANUAL
+    predicted_correct: Optional[bool] = None
 
 
 # ============================================================================
@@ -527,6 +559,124 @@ async def websocket_endpoint(websocket: WebSocket, session_id: str):
     finally:
         if session_id in _ws_connections:
             _ws_connections[session_id] = [ws for ws in _ws_connections[session_id] if ws != websocket]
+
+
+# ============================================================================
+# Feedback System Endpoints — Closed-Loop
+# ============================================================================
+
+@app.get("/api/trades/open")
+async def get_open_trades():
+    """Get all open positions with current P&L"""
+    orch = get_orchestrator()
+    return orch.get_open_positions()
+
+
+@app.get("/api/trades/history")
+async def get_trade_history(limit: int = 50):
+    """Get closed trade history"""
+    orch = get_orchestrator()
+    return {"trades": orch.journal.get_trade_history(limit=limit)}
+
+
+@app.get("/api/trades/stats")
+async def get_trade_stats():
+    """Get journal statistics"""
+    orch = get_orchestrator()
+    return orch.journal.get_journal_stats()
+
+
+@app.post("/api/trades/open")
+async def open_trade(req: OpenTradeRequest):
+    """
+    Open a trade. Works two ways:
+    1. From a completed analysis session (session_id + completed analysis)
+    2. Standalone (action + ticker + entry_price directly in request body)
+    """
+    orch = get_orchestrator()
+    session_id = req.session_id
+
+    # ── PATH 1: From analysis session ───────────────────────────────────────
+    if session_id and session_id in _sessions:
+        session = _sessions[session_id]
+        if session.get("status") == "completed":
+            results = session.get("results", {})
+            if results:
+                pm_result = results.get("workflow_state", {}).get("results", {}).get("portfolio_manager", {})
+                decision = pm_result.get("final_decision", {}) if isinstance(pm_result, dict) else {}
+                if isinstance(decision, dict):
+                    action = decision.get("action", "HOLD")
+                    if action == "HOLD":
+                        return {"message": "Decision was HOLD — no trade opened", "action": "HOLD"}
+                    full_decision = {
+                        "action": action,
+                        "ticker": session.get("ticker"),
+                        "confidence": results.get("workflow_state", {}).get("results", {}).get("trader_agent", {}).get("confidence", 0.5),
+                        "reasoning": decision.get("reasoning", ""),
+                        **decision
+                    }
+                    trade_id = orch.open_trade_from_decision(full_decision)
+                    if trade_id:
+                        return {"trade_id": trade_id, "status": "opened", "action": action, "ticker": session.get("ticker")}
+
+    # ── PATH 2: Standalone manual trade ─────────────────────────────────────
+    if req.action and req.ticker and req.entry_price:
+        full_decision = {
+            "action": req.action,
+            "ticker": req.ticker,
+            "confidence": req.confidence or 0.5,
+            "entry_price": req.entry_price,
+            "stop_loss": req.stop_loss,
+            "take_profit_1": req.take_profit_1,
+            "take_profit_2": req.take_profit_2,
+            "reasoning": req.reasoning or "Manual trade"
+        }
+        trade_id = orch.open_trade_from_decision(full_decision)
+        if trade_id:
+            return {"trade_id": trade_id, "status": "opened", "action": req.action, "ticker": req.ticker}
+
+    return JSONResponse({"error": "Could not open trade — provide session_id with completed analysis, or all standalone fields (action, ticker, entry_price)"}, status_code=400)
+
+
+@app.post("/api/trades/close")
+async def close_trade(req: CloseTradeRequest):
+    """
+    Close a trade and trigger calibration feedback.
+    
+    This is the key closed-loop step — closing a trade triggers:
+    1. P&L calculation
+    2. Weight adjustments via WeightManager
+    """
+    orch = get_orchestrator()
+    result = orch.close_trade(
+        trade_id=req.trade_id,
+        exit_price=req.exit_price,
+        reason=req.reason,
+        predicted_correct=req.predicted_correct
+    )
+    return result
+
+
+@app.get("/api/feedback/report")
+async def get_feedback_report():
+    """Get full feedback system status"""
+    orch = get_orchestrator()
+    return orch.get_feedback_report()
+
+
+@app.get("/api/weights")
+async def get_weights():
+    """Get current persona weights"""
+    orch = get_orchestrator()
+    return orch.weights.get_weight_report()
+
+
+@app.post("/api/weights/reset")
+async def reset_weights():
+    """Reset all persona weights to 1.0"""
+    orch = get_orchestrator()
+    orch.reset_weights()
+    return {"message": "Weights reset to 1.0"}
 
 
 # ============================================================================

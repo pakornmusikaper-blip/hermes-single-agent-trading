@@ -1,0 +1,176 @@
+[
+  {
+    "trade_id": "32D618B3",
+    "ticker": "GLD",
+    "date": "2026-05-05",
+    "action": "BUY",
+    "entry_price": 225.5,
+    "exit_price": 238.0,
+    "exit_reason": "TAKE_PROFIT",
+    "pnl_percent": 5.54,
+    "pnl_absolute": 12.5,
+    "holding_days": 0,
+    "confidence": 0.78,
+    "decision_data": {},
+    "status": "CLOSED",
+    "opened_at": "2026-05-05T17:09:24.224676",
+    "closed_at": "2026-05-05T17:09:24.224896"
+  },
+  {
+    "trade_id": "C2875779",
+    "ticker": "GLD",
+    "date": "2026-05-05",
+    "action": "BUY",
+    "entry_price": 225.5,
+    "exit_price": 238.0,
+    "exit_reason": "TAKE_PROFIT",
+    "pnl_percent": 5.54,
+    "pnl_absolute": 12.5,
+    "holding_days": 0,
+    "confidence": 0.78,
+    "decision_data": {
+      "stop_loss": 218.0,
+      "take_profit_1": 238.0,
+      "take_profit_2": 245.0,
+      "reasoning": "Test trade",
+      "all_decision_data": {
+        "action": "BUY",
+        "ticker": "GLD",
+        "confidence": 0.78,
+        "entry_price": 225.5,
+        "stop_loss": 218.0,
+        "take_profit_1": 238.0,
+        "take_profit_2": 245.0,
+        "reasoning": "Test trade"
+      }
+    },
+    "status": "CLOSED",
+    "opened_at": "2026-05-05T17:13:43.657081",
+    "closed_at": "2026-05-05T17:13:43.657968"
+  },
+  {
+    "trade_id": "21348D54",
+    "ticker": "GLD",
+    "date": "2026-05-05",
+    "action": "BUY",
+    "entry_price": 225.5,
+    "exit_price": 238.0,
+    "exit_reason": "TAKE_PROFIT",
+    "pnl_percent": 5.54,
+    "pnl_absolute": 12.5,
+    "holding_days": 0,
+    "confidence": 0.78,
+    "decision_data": {
+      "stop_loss": 218.0,
+      "take_profit_1": 238.0,
+      "take_profit_2": 245.0,
+      "reasoning": "Test closed-loop",
+      "all_decision_data": {
+        "action": "BUY",
+        "ticker": "GLD",
+        "confidence": 0.78,
+        "entry_price": 225.5,
+        "stop_loss": 218.0,
+        "take_profit_1": 238.0,
+        "take_profit_2": 245.0,
+        "reasoning": "Test closed-loop"
+      }
+    },
+    "status": "CLOSED",
+    "opened_at": "2026-05-05T17:14:10.595255",
+    "closed_at": "2026-05-05T17:14:10.596114"
+  },
+  {
+    "trade_id": "EB1733E4",
+    "ticker": "GLD",
+    "date": "2026-05-05",
+    "action": "BUY",
+    "entry_price": 225.5,
+    "exit_price": 238.0,
+    "exit_reason": "TAKE_PROFIT",
+    "pnl_percent": 5.54,
+    "pnl_absolute": 12.5,
+    "holding_days": 0,
+    "confidence": 0.78,
+    "decision_data": {
+      "stop_loss": 218.0,
+      "take_profit_1": 238.0,
+      "take_profit_2": null,
+      "reasoning": "Closed-loop test",
+      "all_decision_data": {
+        "action": "BUY",
+        "ticker": "GLD",
+        "confidence": 0.78,
+        "entry_price": 225.5,
+        "stop_loss": 218.0,
+        "take_profit_1": 238.0,
+        "reasoning": "Closed-loop test"
+      }
+    },
+    "status": "CLOSED",
+    "opened_at": "2026-05-05T17:15:04.061925",
+    "closed_at": "2026-05-05T17:15:04.062779"
+  },
+  {
+    "trade_id": "DFB07F00",
+    "ticker": "GLD",
+    "date": "2026-05-05",
+    "action": "BUY",
+    "entry_price": 225.5,
+    "exit_price": 238.0,
+    "exit_reason": "TAKE_PROFIT",
+    "pnl_percent": 5.54,
+    "pnl_absolute": 12.5,
+    "holding_days": 0,
+    "confidence": 0.78,
+    "decision_data": {
+      "stop_loss": 218.0,
+      "take_profit_1": 238.0,
+      "take_profit_2": null,
+      "reasoning": "Test",
+      "all_decision_data": {
+        "action": "BUY",
+        "ticker": "GLD",
+        "confidence": 0.78,
+        "entry_price": 225.5,
+        "stop_loss": 218.0,
+        "take_profit_1": 238.0,
+        "reasoning": "Test"
+      }
+    },
+    "status": "CLOSED",
+    "opened_at": "2026-05-05T17:17:17.624887",
+    "closed_at": "2026-05-05T17:17:17.625852"
+  },
+  {
+    "trade_id": "46217BE8",
+    "ticker": "GLD",
+    "date": "2026-05-05",
+    "action": "BUY",
+    "entry_price": 225.5,
+    "exit_price": 215.0,
+    "exit_reason": "STOP_LOSS",
+    "pnl_percent": -4.66,
+    "pnl_absolute": -10.5,
+    "holding_days": 0,
+    "confidence": 0.6,
+    "decision_data": {
+      "stop_loss": 218.0,
+      "take_profit_1": 238.0,
+      "take_profit_2": null,
+      "reasoning": "Test loss",
+      "all_decision_data": {
+        "action": "BUY",
+        "ticker": "GLD",
+        "confidence": 0.6,
+        "entry_price": 225.5,
+        "stop_loss": 218.0,
+        "take_profit_1": 238.0,
+        "reasoning": "Test loss"
+      }
+    },
+    "status": "CLOSED",
+    "opened_at": "2026-05-05T17:17:17.631654",
+    "closed_at": "2026-05-05T17:17:17.632469"
+  }
+]

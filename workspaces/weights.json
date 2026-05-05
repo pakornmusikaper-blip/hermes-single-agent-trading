@@ -1,0 +1,339 @@
+{
+  "weights": {
+    "fundamentals_analyst": 1.0,
+    "sentiment_analyst": 1.0,
+    "news_analyst": 1.0,
+    "technical_analyst": 1.0,
+    "bullish_researcher": 1.0,
+    "bearish_researcher": 1.0,
+    "trader_agent": 1.0,
+    "risk_management": 1.0,
+    "portfolio_manager": 1.0
+  },
+  "adjustment_history": [
+    {
+      "persona": "trader_agent",
+      "adjustment": 0.1,
+      "reason": "Manual adjustment: +0.1",
+      "timestamp": "2026-05-05T17:09:13.372632"
+    },
+    {
+      "persona": "all",
+      "adjustment": 0.0,
+      "reason": "Weight reset to default 1.0",
+      "timestamp": "2026-05-05T17:09:24.398214"
+    },
+    {
+      "persona": "trader_agent",
+      "adjustment": 5.0,
+      "reason": "Manual adjustment: +5.0",
+      "timestamp": "2026-05-05T17:09:24.398484"
+    },
+    {
+      "persona": "all",
+      "adjustment": 0.0,
+      "reason": "Weight reset to default 1.0",
+      "timestamp": "2026-05-05T17:09:24.409274"
+    },
+    {
+      "persona": "fundamentals_analyst",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.409764"
+    },
+    {
+      "persona": "sentiment_analyst",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.412045"
+    },
+    {
+      "persona": "news_analyst",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.414681"
+    },
+    {
+      "persona": "technical_analyst",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.415007"
+    },
+    {
+      "persona": "bullish_researcher",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.415304"
+    },
+    {
+      "persona": "bearish_researcher",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.415915"
+    },
+    {
+      "persona": "trader_agent",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.418396"
+    },
+    {
+      "persona": "risk_management",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.421370"
+    },
+    {
+      "persona": "portfolio_manager",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:09:24.421744"
+    },
+    {
+      "persona": "all",
+      "adjustment": 0.0,
+      "reason": "Weight reset to default 1.0",
+      "timestamp": "2026-05-05T17:09:24.422161"
+    },
+    {
+      "persona": "fundamentals_analyst",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.596761"
+    },
+    {
+      "persona": "sentiment_analyst",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.597083"
+    },
+    {
+      "persona": "news_analyst",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.597408"
+    },
+    {
+      "persona": "technical_analyst",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.597787"
+    },
+    {
+      "persona": "bullish_researcher",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.598114"
+    },
+    {
+      "persona": "bearish_researcher",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.598488"
+    },
+    {
+      "persona": "trader_agent",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.598860"
+    },
+    {
+      "persona": "risk_management",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.599200"
+    },
+    {
+      "persona": "portfolio_manager",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:14:10.599606"
+    },
+    {
+      "persona": "all",
+      "adjustment": 0.0,
+      "reason": "Weight reset to default 1.0",
+      "timestamp": "2026-05-05T17:15:04.061394"
+    },
+    {
+      "persona": "fundamentals_analyst",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.063553"
+    },
+    {
+      "persona": "sentiment_analyst",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.063976"
+    },
+    {
+      "persona": "news_analyst",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.064514"
+    },
+    {
+      "persona": "technical_analyst",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.065010"
+    },
+    {
+      "persona": "bullish_researcher",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.065413"
+    },
+    {
+      "persona": "bearish_researcher",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.065873"
+    },
+    {
+      "persona": "trader_agent",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.066303"
+    },
+    {
+      "persona": "risk_management",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.066785"
+    },
+    {
+      "persona": "portfolio_manager",
+      "adjustment": -0.1,
+      "reason": "Manual adjustment: -0.1",
+      "timestamp": "2026-05-05T17:15:04.067219"
+    },
+    {
+      "persona": "all",
+      "adjustment": 0.0,
+      "reason": "Weight reset to default 1.0",
+      "timestamp": "2026-05-05T17:15:36.737499"
+    },
+    {
+      "persona": "trader_agent",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:15:36.738122"
+    },
+    {
+      "persona": "all",
+      "adjustment": 0.0,
+      "reason": "Weight reset to default 1.0",
+      "timestamp": "2026-05-05T17:17:17.624372"
+    },
+    {
+      "persona": "fundamentals_analyst",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.626770"
+    },
+    {
+      "persona": "sentiment_analyst",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.627249"
+    },
+    {
+      "persona": "news_analyst",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.627762"
+    },
+    {
+      "persona": "technical_analyst",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.628238"
+    },
+    {
+      "persona": "bullish_researcher",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.628773"
+    },
+    {
+      "persona": "bearish_researcher",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.629252"
+    },
+    {
+      "persona": "trader_agent",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.629798"
+    },
+    {
+      "persona": "risk_management",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.630295"
+    },
+    {
+      "persona": "portfolio_manager",
+      "adjustment": 0.05,
+      "reason": "Manual adjustment: +0.05",
+      "timestamp": "2026-05-05T17:17:17.630842"
+    },
+    {
+      "persona": "fundamentals_analyst",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.633449"
+    },
+    {
+      "persona": "sentiment_analyst",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.634015"
+    },
+    {
+      "persona": "news_analyst",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.634564"
+    },
+    {
+      "persona": "technical_analyst",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.635240"
+    },
+    {
+      "persona": "bullish_researcher",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.635861"
+    },
+    {
+      "persona": "bearish_researcher",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.636412"
+    },
+    {
+      "persona": "trader_agent",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.637034"
+    },
+    {
+      "persona": "risk_management",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.637574"
+    },
+    {
+      "persona": "portfolio_manager",
+      "adjustment": -0.05,
+      "reason": "Manual adjustment: -0.05",
+      "timestamp": "2026-05-05T17:17:17.638588"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "positions": {
+    "test1": {
+      "trade_id": "test1",
+      "ticker": "GLD",
+      "entry_price": 225.5,
+      "stop_loss": 218.0,
+      "take_profit": 238.0,
+      "entry_date": "2026-05-05T17:09:20.010984",
+      "status": "OPEN"
+    },
+    "win_test": {
+      "trade_id": "win_test",
+      "ticker": "GLD",
+      "entry_price": 200.0,
+      "stop_loss": 190.0,
+      "take_profit": 210.0,
+      "entry_date": "2026-05-05T17:09:28.964794",
+      "status": "OPEN"
+    },
+    "C2875779": {
+      "trade_id": "C2875779",
+      "ticker": "GLD",
+      "entry_price": 225.5,
+      "stop_loss": 218.0,
+      "take_profit": 238.0,
+      "entry_date": "2026-05-05T17:13:43.657453",
+      "status": "OPEN"
+    }
+  },
+  "closed_positions": [
+    {
+      "trade_id": "loss_test",
+      "ticker": "GLD",
+      "entry_price": 200.0,
+      "stop_loss": 190.0,
+      "take_profit": 210.0,
+      "entry_date": "2026-05-05T17:09:28.965149",
+      "status": "OPEN",
+      "exit_price": 185.0,
+      "exit_date": "2026-05-05T17:09:28.965489",
+      "pnl_percent": -7.5,
+      "outcome": "LOSS"
+    },
+    {
+      "trade_id": "21348D54",
+      "ticker": "GLD",
+      "entry_price": 225.5,
+      "stop_loss": 218.0,
+      "take_profit": 238.0,
+      "entry_date": "2026-05-05T17:14:10.595737",
+      "status": "OPEN",
+      "exit_price": 238.0,
+      "exit_date": "2026-05-05T17:14:10.599884",
+      "pnl_percent": 5.54,
+      "outcome": "WIN"
+    },
+    {
+      "trade_id": "EB1733E4",
+      "ticker": "GLD",
+      "entry_price": 225.5,
+      "stop_loss": 218.0,
+      "take_profit": 238.0,
+      "entry_date": "2026-05-05T17:15:04.062468",
+      "status": "OPEN",
+      "exit_price": 238.0,
+      "exit_date": "2026-05-05T17:15:04.067603",
+      "pnl_percent": 5.54,
+      "outcome": "WIN"
+    },
+    {
+      "trade_id": "DFB07F00",
+      "ticker": "GLD",
+      "entry_price": 225.5,
+      "stop_loss": 218.0,
+      "take_profit": 238.0,
+      "entry_date": "2026-05-05T17:17:17.625556",
+      "status": "OPEN",
+      "exit_price": 238.0,
+      "exit_date": "2026-05-05T17:17:17.631225",
+      "pnl_percent": 5.54,
+      "outcome": "WIN"
+    },
+    {
+      "trade_id": "46217BE8",
+      "ticker": "GLD",
+      "entry_price": 225.5,
+      "stop_loss": 218.0,
+      "take_profit": 238.0,
+      "entry_date": "2026-05-05T17:17:17.632179",
+      "status": "OPEN",
+      "exit_price": 215.0,
+      "exit_date": "2026-05-05T17:17:17.639066",
+      "pnl_percent": -4.66,
+      "outcome": "LOSS"
+    }
+  ]
+}
