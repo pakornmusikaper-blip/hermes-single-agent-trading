@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HERMES Trading Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a1a;
+            --bg-card: #1a1a2e;
+            --primary: #00ff88;
+            --secondary: #ff6b6b;
+            --accent: #ffd93d;
+            --cyan: #6bcfff;
+            --purple: #c77dff;
+            --text: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Press Start 2P', monospace;
+            background-color: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            background-image:
+                linear-gradient(rgba(0, 255, 136, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 136, 0.03) 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 4px solid var(--primary);
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            color: var(--primary);
+            text-shadow:
+                3px 3px 0 var(--secondary),
+                -1px -1px 0 var(--cyan);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .header .subtitle {
+            font-size: 10px;
+            color: var(--accent);
+            margin-top: 10px;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 3px 3px 0 var(--secondary), 0 0 10px var(--primary); }
+            to { text-shadow: 3px 3px 0 var(--secondary), 0 0 30px var(--primary); }
+        }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-card);
+            padding: 15px 20px;
+            border: 3px solid var(--cyan);
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 10px;
+        }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            animation: blink 1s infinite;
+        }
+
+        .status-dot.online { background: var(--primary); }
+        .status-dot.warning { background: var(--accent); }
+        .status-dot.offline { background: var(--secondary); }
+
+        @keyframes blink {
+            50% { opacity: 0.5; }
+        }
+
+        /* Ticker Input */
+        .ticker-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .ticker-input {
+            background: var(--bg-card);
+            border: 3px solid var(--accent);
+            padding: 15px 25px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 16px;
+            color: var(--accent);
+            text-align: center;
+            width: 200px;
+            outline: none;
+        }
+
+        .ticker-input:focus {
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        .run-btn {
+            background: var(--primary);
+            border: none;
+            padding: 15px 30px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            color: var(--bg-dark);
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.2s;
+            border: 3px solid #fff;
+        }
+
+        .run-btn:hover {
+            background: var(--accent);
+            transform: scale(1.05);
+        }
+
+        .run-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Phase Sections */
+        .phase {
+            margin-bottom: 40px;
+        }
+
+        .phase-title {
+            font-size: 14px;
+            color: var(--cyan);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px dashed var(--cyan);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .phase-number {
+            background: var(--cyan);
+            color: var(--bg-dark);
+            padding: 5px 10px;
+            font-size: 10px;
+        }
+
+        /* Role Cards Grid */
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .role-card {
+            background: var(--bg-card);
+            border: 4px solid #333;
+            padding: 20px;
+            position: relative;
+            transition: all 0.3s;
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+        }
+
+        .role-card.active {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .role-card.active::before {
+            background: var(--primary);
+            animation: scanline 0.5s infinite;
+        }
+
+        @keyframes scanline {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* Role Card Colors by Phase */
+        .phase-1 .role-card::before { background: var(--cyan); }
+        .phase-1 .role-card.active::before { background: var(--cyan); }
+
+        .phase-2 .role-card::before { background: var(--accent); }
+        .phase-2 .role-card.active::before { background: var(--accent); }
+
+        .phase-3 .role-card::before { background: var(--purple); }
+        .phase-3 .role-card.active::before { background: var(--purple); }
+
+        .phase-4 .role-card::before { background: #00bcd4; }
+        .phase-4 .role-card.active::before { background: #00bcd4; }
+
+        .role-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            image-rendering: pixelated;
+        }
+
+        .role-name {
+            font-size: 11px;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .role-type {
+            font-size: 8px;
+            color: #888;
+            margin-bottom: 15px;
+        }
+
+        /* Stats */
+        .role-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border: 2px solid #333;
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 7px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 12px;
+            color: var(--primary);
+        }
+
+        .stat-value.warning { color: var(--accent); }
+        .stat-value.danger { color: var(--secondary); }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: #333;
+            border: 2px solid #555;
+            margin-top: 15px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.5s;
+            image-rendering: pixelated;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            display: inline-block;
+            padding: 5px 10px;
+            font-size: 8px;
+            border: 2px solid;
+        }
+
+        .status-badge.idle {
+            color: #888;
+            border-color: #888;
+        }
+
+        .status-badge.running {
+            color: var(--accent);
+            border-color: var(--accent);
+            animation: pulse 1s infinite;
+        }
+
+        .status-badge.complete {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .status-badge.error {
+            color: var(--secondary);
+            border-color: var(--secondary);
+        }
+
+        @keyframes pulse {
+            50% { opacity: 0.5; }
+        }
+
+        /* Result Preview */
+        .result-preview {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 10px;
+            margin-top: 15px;
+            border: 2px dashed #444;
+            font-size: 8px;
+            max-height: 80px;
+            overflow: hidden;
+            white-space: pre-wrap;
+            color: #aaa;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 40px;
+            border-top: 4px solid var(--primary);
+            font-size: 8px;
+            color: #666;
+        }
+
+        /* Decision Result */
+        .decision-panel {
+            background: var(--bg-card);
+            border: 4px solid var(--purple);
+            padding: 25px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .decision-title {
+            font-size: 12px;
+            color: var(--purple);
+            margin-bottom: 20px;
+        }
+
+        .decision-action {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .decision-action.buy { color: var(--primary); }
+        .decision-action.sell { color: var(--secondary); }
+        .decision-action.hold { color: var(--accent); }
+
+        .decision-reason {
+            font-size: 9px;
+            color: #aaa;
+            line-height: 1.8;
+        }
+
+        /* Log Panel */
+        .log-panel {
+            background: #000;
+            border: 3px solid #333;
+            padding: 15px;
+            margin-top: 30px;
+            font-size: 8px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            opacity: 0.8;
+        }
+
+        .log-entry.info { color: var(--cyan); }
+        .log-entry.success { color: var(--primary); }
+        .log-entry.warning { color: var(--accent); }
+        .log-entry.error { color: var(--secondary); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 16px; }
+            .status-bar { flex-direction: column; text-align: center; }
+            .ticker-section { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+            .run-btn { margin-left: 0; }
+        }
+
+        /* Pixel decoration */
+        .pixel-corner {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+        }
+
+        .pixel-corner.tl { top: -2px; left: -2px; }
+        .pixel-corner.tr { top: -2px; right: -2px; }
+        .pixel-corner.bl { bottom: -2px; left: -2px; }
+        .pixel-corner.br { bottom: -2px; right: -2px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>HERMES TRADER</h1>
+            <p class="subtitle">SINGLE AGENT // 10 ROLES // 8-BIT WORKSPACE</p>
+        </header>
+
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="status-item">
+                <span class="status-dot online"></span>
+                <span>SYSTEM ONLINE</span>
+            </div>
+            <div class="status-item">
+                <span id="clock">00:00:00</span>
+            </div>
+            <div class="status-item">
+                <span>MOCK MODE</span>
+            </div>
+            <div class="status-item">
+                <span id="ticker-status">READY</span>
+            </div>
+        </div>
+
+        <!-- Ticker Input -->
+        <div class="ticker-section">
+            <input type="text" id="ticker-input" class="ticker-input" placeholder="NVDA" maxlength="10">
+            <button class="run-btn" onclick="runAnalysis()">▶ RUN</button>
+        </div>
+
+        <!-- Phase 1: Analysis -->
+        <section class="phase phase-1">
+            <h2 class="phase-title">
+                <span class="phase-number">PHASE 1</span>
+                ANALYSIS
+            </h2>
+            <div class="roles-grid">
+                <!-- Fundamentals Analyst -->
+                <div class="role-card" id="card-fundamentals">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">📊</div>
+                    <div class="role-name">FUNDAMENTALS ANALYST</div>
+                    <div class="role-type">financial_health • valuation</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">SCORE</div>
+                            <div class="stat-value" id="fund-score">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">RATING</div>
+                            <div class="stat-value" id="fund-rating">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="fund-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="fund-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="fund-result">Waiting for analysis...</div>
+                </div>
+
+                <!-- Sentiment Analyst -->
+                <div class="role-card" id="card-sentiment">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">💬</div>
+                    <div class="role-name">SENTIMENT ANALYST</div>
+                    <div class="role-type">social • influencer • mood</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">SCORE</div>
+                            <div class="stat-value" id="sent-score">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">TREND</div>
+                            <div class="stat-value" id="sent-trend">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="sent-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="sent-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="sent-result">Waiting for analysis...</div>
+                </div>
+
+                <!-- News Analyst -->
+                <div class="role-card" id="card-news">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">📰</div>
+                    <div class="role-name">NEWS ANALYST</div>
+                    <div class="role-type">articles • macro • breaking</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">ARTICLES</div>
+                            <div class="stat-value" id="news-count">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">IMPACT</div>
+                            <div class="stat-value" id="news-impact">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="news-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="news-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="news-result">Waiting for analysis...</div>
+                </div>
+
+                <!-- Technical Analyst -->
+                <div class="role-card" id="card-technical">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">📈</div>
+                    <div class="role-name">TECHNICAL ANALYST</div>
+                    <div class="role-type">indicators • patterns • signals</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">RSI</div>
+                            <div class="stat-value" id="tech-rsi">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">SIGNAL</div>
+                            <div class="stat-value" id="tech-signal">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="tech-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="tech-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="tech-result">Waiting for analysis...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Phase 2: Research -->
+        <section class="phase phase-2">
+            <h2 class="phase-title">
+                <span class="phase-number">PHASE 2</span>
+                RESEARCH & DEBATE
+            </h2>
+            <div class="roles-grid">
+                <!-- Bullish Researcher -->
+                <div class="role-card" id="card-bullish">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">🐂</div>
+                    <div class="role-name">BULLISH RESEARCHER</div>
+                    <div class="role-type">opportunities • catalysts • targets</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">TARGET</div>
+                            <div class="stat-value" id="bull-target">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">RATING</div>
+                            <div class="stat-value" id="bull-rating">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="bull-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="bull-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="bull-result">Waiting for research...</div>
+                </div>
+
+                <!-- Bearish Researcher -->
+                <div class="role-card" id="card-bearish">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">🐻</div>
+                    <div class="role-name">BEARISH RESEARCHER</div>
+                    <div class="role-type">risks • concerns • warnings</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">SUPPORT</div>
+                            <div class="stat-value" id="bear-support">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">RATING</div>
+                            <div class="stat-value" id="bear-rating">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="bear-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="bear-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="bear-result">Waiting for research...</div>
+                </div>
+
+                <!-- Trader Agent -->
+                <div class="role-card" id="card-trader">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">💹</div>
+                    <div class="role-name">TRADER AGENT</div>
+                    <div class="role-type">decision • setup • position</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">ACTION</div>
+                            <div class="stat-value" id="trade-action">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">CONFIDENCE</div>
+                            <div class="stat-value" id="trade-confidence">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="trade-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="trade-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="trade-result">Waiting for decision...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Phase 3: Decision -->
+        <section class="phase phase-3">
+            <h2 class="phase-title">
+                <span class="phase-number">PHASE 3</span>
+                RISK & DECISION
+            </h2>
+            <div class="roles-grid">
+                <!-- Risk Management -->
+                <div class="role-card" id="card-risk">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">🛡️</div>
+                    <div class="role-name">RISK MANAGEMENT</div>
+                    <div class="role-type">assessment • mitigation • approval</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">RISK LVL</div>
+                            <div class="stat-value" id="risk-level">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">APPROVED</div>
+                            <div class="stat-value" id="risk-approval">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="risk-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="risk-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="risk-result">Waiting for assessment...</div>
+                </div>
+
+                <!-- Portfolio Manager -->
+                <div class="role-card" id="card-portfolio">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">👔</div>
+                    <div class="role-name">PORTFOLIO MANAGER</div>
+                    <div class="role-type">final • execution • parameters</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">DECISION</div>
+                            <div class="stat-value" id="pm-decision">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">SHARES</div>
+                            <div class="stat-value" id="pm-shares">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="pm-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="pm-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="pm-result">Waiting for final decision...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Phase 4: Calibration -->
+        <section class="phase phase-4">
+            <h2 class="phase-title">
+                <span class="phase-number">PHASE 4</span>
+                CALIBRATION & TRACKING
+            </h2>
+            <div class="roles-grid">
+                <!-- Calibration Tracker -->
+                <div class="role-card" id="card-calibration">
+                    <div class="pixel-corner tl"></div>
+                    <div class="pixel-corner tr"></div>
+                    <div class="pixel-corner bl"></div>
+                    <div class="pixel-corner br"></div>
+                    <div class="role-icon">🎯</div>
+                    <div class="role-name">CALIBRATION TRACKER</div>
+                    <div class="role-type">outcomes • accuracy • improvements</div>
+                    <div class="role-stats">
+                        <div class="stat-box">
+                            <div class="stat-label">TEAM ACC</div>
+                            <div class="stat-value" id="cal-acc">--</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-label">CAL SCORE</div>
+                            <div class="stat-value" id="cal-score">--</div>
+                        </div>
+                    </div>
+                    <span class="status-badge idle" id="cal-status">IDLE</span>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="cal-progress" style="width: 0%"></div>
+                    </div>
+                    <div class="result-preview" id="cal-result">Waiting for calibration...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Decision Panel -->
+        <div class="decision-panel" id="decision-panel">
+            <div class="decision-title">⬡ FINAL DECISION ⬡</div>
+            <div class="decision-action" id="final-action">---</div>
+            <div class="decision-reason" id="final-reason">Awaiting analysis completion...</div>
+        </div>
+
+        <!-- Log Panel -->
+        <div class="log-panel" id="log-panel">
+            <div class="log-entry info">[SYSTEM] Hermes Trading Dashboard initialized</div>
+            <div class="log-entry info">[SYSTEM] 10 personas loaded and ready</div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            HERMES SINGLE-AGENT TRADING SYSTEM // VERSION 1.2 // 10 ROLES // CALIBRATION TRACKER
+        </footer>
+    </div>
+
+    <script>
+        // Update clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('clock').textContent =
+                now.toLocaleTimeString('en-US', {hour12: false});
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Logging function
+        function log(message, type = 'info') {
+            const panel = document.getElementById('log-panel');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            panel.appendChild(entry);
+            panel.scrollTop = panel.scrollHeight;
+        }
+
+        // Update role card status
+        function setRoleStatus(prefix, status, progress = 0) {
+            const statusEl = document.getElementById(`${prefix}-status`);
+            const progressEl = document.getElementById(`${prefix}-progress`);
+            const cardEl = document.getElementById(`card-${prefix}`);
+
+            if (statusEl) {
+                statusEl.className = `status-badge ${status}`;
+                statusEl.textContent = status.toUpperCase();
+            }
+            if (progressEl) {
+                progressEl.style.width = `${progress}%`;
+            }
+            if (cardEl) {
+                cardEl.classList.toggle('active', status === 'running' || status === 'complete');
+            }
+        }
+
+        // Update role card data
+        function updateRoleData(prefix, data) {
+            Object.keys(data).forEach(key => {
+                const el = document.getElementById(`${prefix}-${key}`);
+                if (el) {
+                    el.textContent = data[key];
+                    if (data[key + '_class']) {
+                        el.className = `stat-value ${data[key + '_class']}`;
+                    }
+                }
+            });
+        }
+
+        // Run analysis
+        async function runAnalysis() {
+            const ticker = document.getElementById('ticker-input').value.trim().toUpperCase();
+            if (!ticker) {
+                alert('Please enter a ticker symbol!');
+                return;
+            }
+
+            document.getElementById('ticker-status').textContent = 'RUNNING';
+            log(`Starting analysis for ${ticker}...`, 'info');
+
+            // Clear previous results
+            const phases = ['fund', 'sent', 'news', 'tech', 'bull', 'bear', 'trade', 'risk', 'pm', 'cal'];
+            phases.forEach(p => {
+                setRoleStatus(p, 'idle', 0);
+                document.getElementById(`${p}-result`).textContent = 'Waiting...';
+            });
+
+            // Phase 1: Analysis
+            await runPhase1(ticker);
+
+            // Phase 2: Research
+            await runPhase2(ticker);
+
+            // Phase 3: Decision
+            await runPhase3(ticker);
+
+            // Phase 4: Calibration
+            await runPhase4(ticker);
+
+            document.getElementById('ticker-status').textContent = 'COMPLETE';
+            log('Analysis complete!', 'success');
+        }
+
+        async function runPhase1(ticker) {
+            log('Phase 1: Analysis (4 analysts)', 'info');
+
+            // Fundamentals
+            setRoleStatus('fund', 'running');
+            await simulateDelay();
+            setRoleStatus('fund', 'complete', 100);
+            updateRoleData('fund', {
+                score: '8.2',
+                rating: 'Strong',
+                result: 'Revenue growth strong, margins expanding. P/E ratio acceptable.'
+            });
+            log('Fundamentals Analyst: Strong BUY signal', 'success');
+
+            // Sentiment
+            setRoleStatus('sent', 'running');
+            await simulateDelay();
+            setRoleStatus('sent', 'complete', 100);
+            updateRoleData('sent', {
+                score: '0.72',
+                trend: 'Improving',
+                result: 'Bullish sentiment on social media. 12 bullish influencers vs 4 bearish.'
+            });
+            log('Sentiment Analyst: Bullish sentiment detected', 'success');
+
+            // News
+            setRoleStatus('news', 'running');
+            await simulateDelay();
+            setRoleStatus('news', 'complete', 100);
+            updateRoleData('news', {
+                count: '38',
+                impact: 'Positive',
+                result: '25 positive articles, 6 negative, 7 neutral.'
+            });
+            log('News Analyst: 38 articles analyzed', 'success');
+
+            // Technical
+            setRoleStatus('tech', 'running');
+            await simulateDelay();
+            setRoleStatus('tech', 'complete', 100);
+            updateRoleData('tech', {
+                rsi: '65.5',
+                signal: 'Bullish',
+                result: 'RSI neutral-bullish. MACD bullish. Price above SMA50 & SMA200.'
+            });
+            log('Technical Analyst: Bullish trend confirmed', 'success');
+        }
+
+        async function runPhase2(ticker) {
+            log('Phase 2: Research & Debate', 'info');
+
+            // Bullish
+            setRoleStatus('bull', 'running');
+            await simulateDelay();
+            setRoleStatus('bull', 'complete', 100);
+            updateRoleData('bull', {
+                target: '1000',
+                rating: 'Strong',
+                result: 'AI market growth +25% CAGR. Q4 earnings expected +12%.'
+            });
+            log('Bullish Researcher: Target $1000, Strong Buy', 'success');
+
+            // Bearish
+            setRoleStatus('bear', 'running');
+            await simulateDelay();
+            setRoleStatus('bear', 'complete', 100);
+            updateRoleData('bear', {
+                support: '800',
+                rating: 'Hold',
+                result: 'High valuation concerns. Competition increasing.'
+            });
+            log('Bearish Researcher: Support at $800, Hold rating', 'warning');
+
+            // Trader
+            setRoleStatus('trade', 'running');
+            await simulateDelay();
+            setRoleStatus('trade', 'complete', 100);
+            updateRoleData('trade', {
+                action: 'BUY',
+                confidence: '80%',
+                result: 'All indicators bullish. Favorable risk/reward ratio 1:2.5.'
+            });
+            log('Trader Agent: BUY recommendation with 80% confidence', 'success');
+        }
+
+        async function runPhase3(ticker) {
+            log('Phase 3: Risk & Decision', 'info');
+
+            // Risk
+            setRoleStatus('risk', 'running');
+            await simulateDelay();
+            setRoleStatus('risk', 'complete', 100);
+            updateRoleData('risk', {
+                level: 'Medium',
+                approval: 'YES',
+                result: 'Risk score 5.5/10. Position sizing recommended at 8%.'
+            });
+            log('Risk Management: APPROVED with conditions', 'success');
+
+            // Portfolio Manager
+            setRoleStatus('pm', 'running');
+            await simulateDelay();
+            setRoleStatus('pm', 'complete', 100);
+            updateRoleData('pm', {
+                decision: 'BUY',
+                shares: '100',
+                result: 'Final decision: BUY. Execute with stop-loss at $835.'
+            });
+            log('Portfolio Manager: Final decision APPROVED', 'success');
+
+            // Show final decision
+            const finalAction = document.getElementById('final-action');
+            finalAction.textContent = 'BUY';
+            finalAction.className = 'decision-action buy';
+            document.getElementById('final-reason').textContent =
+                'Favorable risk/reward ratio. All indicators bullish. ' +
+                'Execute with stop-loss at $835. Take-profit at $950.';
+        }
+
+        async function runPhase4(ticker) {
+            log('Phase 4: Calibration & Tracking', 'info');
+
+            // Calibration Tracker
+            setRoleStatus('cal', 'running');
+            await simulateDelay();
+            setRoleStatus('cal', 'complete', 100);
+            updateRoleData('cal', {
+                acc: '78%',
+                score: '82%',
+                result: 'Team accuracy: 78%. Calibration score: 82%. Review after 10 trades.'
+            });
+            log('Calibration Tracker: Team calibrated and ready', 'success');
+        }
+
+        function simulateDelay() {
+            return new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 500));
+        }
+
+        // Enter key handler
+        document.getElementById('ticker-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                runAnalysis();
+            }
+        });
+
+        log('Dashboard ready. Enter ticker and click RUN.', 'info');
+    </script>
+
+<script>
+/**
+ * Iframe 元素高亮注入脚本
+ * 需要在目标网站中引入此脚本来支持跨域 iframe 高亮功能
+ *
+ * 使用方法：
+ * 1. 将此脚本添加到目标网站的 HTML 中
+ * 2. 或通过浏览器扩展、用户脚本等方式注入
+ */
+
+(function () {
+  "use strict";
+
+  // 检查是否在 iframe 中
+  if (window.self === window.top) {
+    return; // 不在 iframe 中，不执行
+  }
+
+  // 检查是否已经初始化过
+  if (window.__iframeHighlightInitialized) {
+    return;
+  }
+  window.__iframeHighlightInitialized = true;
+  console.log("Iframe 高亮脚本已加载");
+
+  // 创建高亮覆盖层
+  var overlay = document.createElement("div");
+  overlay.id = "iframe-highlight-overlay";
+  overlay.style.cssText = "\n    position: fixed;\n    top: 0;\n    left: 0;\n    width: 100vw;\n    height: 100vh;\n    pointer-events: none;\n    z-index: 999999;\n    overflow: hidden;\n  ";
+
+  // 创建悬停高亮框（虚线边框）
+  var highlightBox = document.createElement("div");
+  highlightBox.id = "iframe-highlight-box";
+  highlightBox.style.cssText = "\n    position: absolute;\n    border: 2px dashed #007AFF;\n    background: rgba(0, 122, 255, 0.08);\n    pointer-events: none;\n    display: none;\n    transition: all 0.1s ease;\n    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);\n    border-radius: 2px;\n  ";
+
+  // 创建选中节点的常驻高亮框（实线边框）
+  var selectedBox = document.createElement("div");
+  selectedBox.id = "iframe-selected-box";
+  selectedBox.style.cssText = "\n    position: absolute;\n    border: 2px solid #007AFF;\n    pointer-events: none;\n    display: none;\n    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 8px rgba(255, 107, 53, 0.4);\n    border-radius: 2px;\n    z-index: 1000000;\n  ";
+
+  // 创建悬停标签显示
+  var tagLabel = document.createElement("div");
+  tagLabel.id = "iframe-tag-label";
+  tagLabel.style.cssText = "\n    position: absolute;\n    background: #007AFF;\n    color: white;\n    padding: 2px 6px;\n    font-size: 11px;\n    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    border-radius: 2px;\n    pointer-events: none;\n    display: none;\n    white-space: nowrap;\n    z-index: 1000001;\n    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);\n    font-weight: 500;\n  ";
+
+  // 创建选中节点标签
+  var selectedLabel = document.createElement("div");
+  selectedLabel.id = "iframe-selected-label";
+  selectedLabel.style.cssText = "\n    position: absolute;\n    background: #007AFF;\n    color: white;\n    padding: 3px 8px;\n    font-size: 11px;\n    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    border-radius: 3px;\n    pointer-events: none;\n    display: none;\n    white-space: nowrap;\n    z-index: 1000002;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);\n    font-weight: 600;\n  ";
+  overlay.appendChild(highlightBox);
+  overlay.appendChild(selectedBox);
+  overlay.appendChild(tagLabel);
+  overlay.appendChild(selectedLabel);
+  document.body.appendChild(overlay);
+
+  // 存储当前选中的元素
+  var selectedElement = null;
+  var highlightEnabled = false;
+
+  // 更新选中元素的高亮显示
+  function updateSelectedHighlight(element) {
+    console.log("updateSelectedHighlight called with:", element);
+    if (!element) {
+      selectedBox.style.display = "none";
+      selectedLabel.style.display = "none";
+      selectedElement = null;
+      console.log("Cleared selected highlight");
+      return;
+    }
+    selectedElement = element;
+    var rect = element.getBoundingClientRect();
+    console.log("Selected element rect:", rect);
+
+    // 更新选中高亮框位置
+    selectedBox.style.display = "block";
+    selectedBox.style.left = "".concat(rect.left - 2, "px");
+    selectedBox.style.top = "".concat(rect.top - 2, "px");
+    selectedBox.style.width = "".concat(rect.width + 4, "px");
+    selectedBox.style.height = "".concat(rect.height + 4, "px");
+
+    // 更新选中标签位置和内容
+    selectedLabel.style.display = "block";
+    selectedLabel.textContent = "\u2713 <".concat(element.tagName.toLowerCase(), ">");
+
+    // 计算标签位置，确保不超出视窗
+    var labelTop = rect.top - 28;
+    var labelLeft = rect.left;
+
+    // 如果标签会超出顶部，显示在元素下方
+    if (labelTop < 5) {
+      labelTop = rect.bottom + 5;
+    }
+
+    // 如果标签会超出右侧，向左调整
+    var labelWidth = selectedLabel.offsetWidth || 100; // 预估宽度
+    if (labelLeft + labelWidth > window.innerWidth - 10) {
+      labelLeft = window.innerWidth - labelWidth - 10;
+    }
+    selectedLabel.style.left = "".concat(Math.max(5, labelLeft), "px");
+    selectedLabel.style.top = "".concat(labelTop, "px");
+    console.log("Selected highlight positioned at:", {
+      left: selectedBox.style.left,
+      top: selectedBox.style.top,
+      width: selectedBox.style.width,
+      height: selectedBox.style.height
+    });
+  }
+  function getElementSelector(element) {
+    if (!(element instanceof Element)) throw new Error('Argument must be a DOM element');
+    var segments = [];
+    var current = element;
+    while (current !== document.documentElement) {
+      var selector = '';
+      // 优先检查唯一ID
+      if (current.id && document.querySelectorAll("#".concat(current.id)).length === 1) {
+        segments.unshift("#".concat(current.id));
+        break; // ID唯一，无需继续向上
+      }
+
+      // 生成类名选择器（取第一个有效类名）
+      var classes = Array.from(current.classList).filter(function (c) {
+        return !c.startsWith('js-');
+      });
+      var className = classes.length > 0 ? ".".concat(classes[0]) : '';
+
+      // 生成位置索引（nth-child）
+      var tag = current.tagName.toLowerCase();
+      if (!className) {
+        var siblings = Array.from(current.parentNode.children);
+        var index = siblings.findIndex(function (el) {
+          return el === current;
+        }) + 1;
+        selector = "".concat(tag, ":nth-child(").concat(index, ")");
+      } else {
+        selector = className;
+      }
+      segments.unshift(selector);
+      current = current.parentElement;
+    }
+
+    // 处理根元素
+    if (current === document.documentElement) {
+      segments.unshift('html');
+    }
+    return segments.join(' > ');
+  }
+
+  // 获取元素文本内容
+  function getElementText(element) {
+    var _element$textContent;
+    if (element.tagName === "INPUT") {
+      return element.value || element.placeholder || "";
+    }
+    if (element.tagName === "TEXTAREA") {
+      return element.value || element.placeholder || "";
+    }
+    var text = ((_element$textContent = element.textContent) === null || _element$textContent === void 0 ? void 0 : _element$textContent.trim()) || "";
+    return text.length > 50 ? text.substring(0, 50) + "..." : text;
+  }
+
+  // 获取元素属性信息
+  function getElementAttributes(element) {
+    var attrs = {};
+    for (var i = 0; i < element.attributes.length; i++) {
+      var attr = element.attributes[i];
+      attrs[attr.name] = attr.value;
+    }
+    return attrs;
+  }
+
+  // 鼠标悬停事件处理
+  function handleMouseOver(e) {
+    if (!highlightEnabled) return;
+    var target = e.target;
+    if (!target || target === overlay || target === highlightBox || target === tagLabel || target === selectedBox || target === selectedLabel) {
+      return;
+    }
+
+    // 避免高亮 html 和 body 元素
+    if (target === document.documentElement || target === document.body) {
+      return;
+    }
+
+    // 如果是已选中的元素，不显示悬停高亮
+    if (target === selectedElement) {
+      highlightBox.style.display = "none";
+      tagLabel.style.display = "none";
+      return;
+    }
+    var rect = target.getBoundingClientRect();
+    var selector = getElementSelector(target);
+    var text = getElementText(target);
+    var attributes = getElementAttributes(target);
+
+    // 更新悬停高亮框位置
+    highlightBox.style.display = "block";
+    highlightBox.style.left = "".concat(rect.left - 2, "px");
+    highlightBox.style.top = "".concat(rect.top - 2, "px");
+    highlightBox.style.width = "".concat(rect.width + 4, "px");
+    highlightBox.style.height = "".concat(rect.height + 4, "px");
+
+    // 更新标签位置和内容
+    tagLabel.style.display = "block";
+    tagLabel.textContent = "<".concat(target.tagName.toLowerCase(), ">");
+
+    // 计算标签位置，确保不超出视窗
+    var labelTop = rect.top - 22;
+    var labelLeft = rect.left;
+
+    // 如果标签会超出顶部，显示在元素下方
+    if (labelTop < 0) {
+      labelTop = rect.bottom + 5;
+    }
+
+    // 如果标签会超出右侧，向左调整
+    if (labelLeft + tagLabel.offsetWidth > window.innerWidth) {
+      labelLeft = window.innerWidth - tagLabel.offsetWidth - 5;
+    }
+    tagLabel.style.left = "".concat(Math.max(0, labelLeft), "px");
+    tagLabel.style.top = "".concat(labelTop, "px");
+
+    // 发送消息到父窗口
+    var elementInfo = {
+      tagName: target.tagName.toLowerCase(),
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y
+      },
+      selector: selector,
+      text: text,
+      attributes: attributes,
+      url: window.location.href,
+      path: window.location.pathname,
+      timestamp: Date.now()
+    };
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-hover",
+        data: elementInfo,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 鼠标离开事件处理
+  function handleMouseOut(e) {
+    if (!highlightEnabled) return;
+    var relatedTarget = e.relatedTarget;
+
+    // 如果鼠标移动到高亮相关元素上，不隐藏高亮
+    if (relatedTarget && (relatedTarget === highlightBox || relatedTarget === tagLabel || relatedTarget === overlay || relatedTarget === selectedBox || relatedTarget === selectedLabel)) {
+      return;
+    }
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-hover",
+        data: null,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 点击事件处理
+  function handleClick(e) {
+    var target = e.target;
+    if (!target || target === overlay || target === highlightBox || target === tagLabel || target === selectedBox || target === selectedLabel) {
+      return;
+    }
+
+    // 避免处理 html 和 body 元素
+    if (target === document.documentElement || target === document.body) {
+      return;
+    }
+
+    // 检查是否是交互元素，这些元素需要保留默认行为
+    var isInteractiveElement = ['input', 'textarea', 'select', 'button', 'a'].includes(target.tagName.toLowerCase());
+
+    // 如果高亮功能启用，对于非交互元素阻止默认行为和事件传播
+    if (highlightEnabled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    var rect = target.getBoundingClientRect();
+    var selector = getElementSelector(target);
+    var text = getElementText(target);
+    var attributes = getElementAttributes(target);
+    console.log("Element clicked:", {
+      tagName: target.tagName,
+      selector: selector,
+      rect: rect
+    });
+
+    // 立即更新选中高亮
+    updateSelectedHighlight(target);
+
+    // 隐藏悬停高亮，因为现在是选中状态
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    var elementInfo = {
+      tagName: target.tagName.toLowerCase(),
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y
+      },
+      selector: selector,
+      text: text,
+      attributes: attributes,
+      url: window.location.href,
+      path: window.location.pathname,
+      timestamp: Date.now()
+    };
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-click",
+        data: elementInfo,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 监听来自父窗口的消息
+  function handleParentMessage(event) {
+    console.log("Received message from parent:", event.data);
+    if (event.data.type === "iframe-highlight-toggle") {
+      var enabled = event.data.enabled;
+      console.log("Highlight toggle:", enabled);
+      if (enabled) {
+        enableHighlight();
+      } else {
+        disableHighlight();
+      }
+    } else if (event.data.type === "enable-iframe-highlight") {
+      console.log("Enable iframe highlight");
+      enableHighlight();
+    } else if (event.data.type === "disable-iframe-highlight") {
+      console.log("Disable iframe highlight");
+      disableHighlight();
+    } else if (event.data.type === "toggle-iframe-highlight") {
+      var _enabled = event.data.enabled !== undefined ? event.data.enabled : !highlightEnabled;
+      console.log("Toggle iframe highlight to:", _enabled);
+      if (_enabled) {
+        enableHighlight();
+      } else {
+        disableHighlight();
+      }
+    } else if (event.data.type === "update-selected-element") {
+      var selector = event.data.selector;
+      console.log("Update selected element with selector:", selector);
+      if (selector) {
+        try {
+          var element = document.querySelector(selector);
+          console.log("Found element by selector:", element);
+          updateSelectedHighlight(element);
+        } catch (error) {
+          console.warn("Failed to select element:", error);
+          updateSelectedHighlight(null);
+        }
+      } else {
+        updateSelectedHighlight(null);
+      }
+    } else if (event.data.type === "clear-selected-element") {
+      console.log("Clear selected element");
+      updateSelectedHighlight(null);
+    }
+  }
+
+  // 启用高亮功能
+  function enableHighlight() {
+    console.log("Enabling highlight");
+    document.addEventListener("mouseover", handleMouseOver, true);
+    document.addEventListener("mouseout", handleMouseOut, true);
+    document.addEventListener("click", handleClick, true);
+    highlightEnabled = true;
+    overlay.style.display = "block";
+  }
+
+  // 禁用高亮功能
+  function disableHighlight() {
+    console.log("Disabling highlight");
+    highlightEnabled = false;
+    // 保持事件监听器，但通过 highlightEnabled 变量控制行为
+    // 这样可以保留选中状态的显示
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    // 不隐藏 selectedBox 和 selectedLabel，保留选中状态
+  }
+
+  // 完全禁用高亮功能（移除所有监听器）
+  function fullyDisableHighlight() {
+    console.log("Fully disabling highlight");
+    highlightEnabled = false;
+    document.removeEventListener("mouseover", handleMouseOver, true);
+    document.removeEventListener("mouseout", handleMouseOut, true);
+    document.removeEventListener("click", handleClick, true);
+    overlay.style.display = "none";
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    selectedBox.style.display = "none";
+    selectedLabel.style.display = "none";
+  }
+
+  // 添加事件监听
+  enableHighlight();
+  window.addEventListener("message", handleParentMessage);
+
+  // 暴露全局函数供外部调用
+  window.__iframeHighlightControl = {
+    enable: enableHighlight,
+    disable: disableHighlight,
+    fullyDisable: fullyDisableHighlight,
+    isEnabled: function isEnabled() {
+      return highlightEnabled;
+    },
+    getSelectedElement: function getSelectedElement() {
+      return selectedElement;
+    },
+    updateSelected: updateSelectedHighlight,
+    // 通过消息发送开关控制
+    sendToggleMessage: function sendToggleMessage(enabled) {
+      window.parent.postMessage({
+        type: 'iframe-highlight-status',
+        enabled: enabled || highlightEnabled,
+        source: 'iframe-highlight-injector'
+      }, '*');
+    }
+  };
+
+  // 通知父窗口脚本已加载
+  try {
+    window.parent.postMessage({
+      type: "iframe-highlight-ready",
+      data: {
+        url: window.location.href,
+        userAgent: navigator.userAgent,
+        timestamp: Date.now()
+      },
+      source: "iframe-highlight-injector"
+    }, "*");
+  } catch (error) {
+    console.warn("无法发送就绪消息到父窗口:", error);
+  }
+
+  // 清理函数
+  window.__iframeHighlightCleanup = function () {
+    fullyDisableHighlight();
+    window.removeEventListener("message", handleParentMessage);
+    if (overlay.parentElement) {
+      overlay.parentElement.removeChild(overlay);
+    }
+    delete window.__iframeHighlightInitialized;
+    delete window.__iframeHighlightCleanup;
+  };
+})();
+
+</script>
+
+<script>
+/**
+ * Iframe 元素高亮注入脚本
+ * 需要在目标网站中引入此脚本来支持跨域 iframe 高亮功能
+ *
+ * 使用方法：
+ * 1. 将此脚本添加到目标网站的 HTML 中
+ * 2. 或通过浏览器扩展、用户脚本等方式注入
+ */
+
+(function () {
+  "use strict";
+
+  // 检查是否在 iframe 中
+  if (window.self === window.top) {
+    return; // 不在 iframe 中，不执行
+  }
+
+  // 检查是否已经初始化过
+  if (window.__iframeHighlightInitialized) {
+    return;
+  }
+  window.__iframeHighlightInitialized = true;
+  console.log("Iframe 高亮脚本已加载");
+
+  // 创建高亮覆盖层
+  var overlay = document.createElement("div");
+  overlay.id = "iframe-highlight-overlay";
+  overlay.style.cssText = "\n    position: fixed;\n    top: 0;\n    left: 0;\n    width: 100vw;\n    height: 100vh;\n    pointer-events: none;\n    z-index: 999999;\n    overflow: hidden;\n  ";
+
+  // 创建悬停高亮框（虚线边框）
+  var highlightBox = document.createElement("div");
+  highlightBox.id = "iframe-highlight-box";
+  highlightBox.style.cssText = "\n    position: absolute;\n    border: 2px dashed #007AFF;\n    background: rgba(0, 122, 255, 0.08);\n    pointer-events: none;\n    display: none;\n    transition: all 0.1s ease;\n    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.8);\n    border-radius: 2px;\n  ";
+
+  // 创建选中节点的常驻高亮框（实线边框）
+  var selectedBox = document.createElement("div");
+  selectedBox.id = "iframe-selected-box";
+  selectedBox.style.cssText = "\n    position: absolute;\n    border: 2px solid #007AFF;\n    pointer-events: none;\n    display: none;\n    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 8px rgba(255, 107, 53, 0.4);\n    border-radius: 2px;\n    z-index: 1000000;\n  ";
+
+  // 创建悬停标签显示
+  var tagLabel = document.createElement("div");
+  tagLabel.id = "iframe-tag-label";
+  tagLabel.style.cssText = "\n    position: absolute;\n    background: #007AFF;\n    color: white;\n    padding: 2px 6px;\n    font-size: 11px;\n    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    border-radius: 2px;\n    pointer-events: none;\n    display: none;\n    white-space: nowrap;\n    z-index: 1000001;\n    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);\n    font-weight: 500;\n  ";
+
+  // 创建选中节点标签
+  var selectedLabel = document.createElement("div");
+  selectedLabel.id = "iframe-selected-label";
+  selectedLabel.style.cssText = "\n    position: absolute;\n    background: #007AFF;\n    color: white;\n    padding: 3px 8px;\n    font-size: 11px;\n    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;\n    border-radius: 3px;\n    pointer-events: none;\n    display: none;\n    white-space: nowrap;\n    z-index: 1000002;\n    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);\n    font-weight: 600;\n  ";
+  overlay.appendChild(highlightBox);
+  overlay.appendChild(selectedBox);
+  overlay.appendChild(tagLabel);
+  overlay.appendChild(selectedLabel);
+  document.body.appendChild(overlay);
+
+  // 存储当前选中的元素
+  var selectedElement = null;
+  var highlightEnabled = false;
+
+  // 更新选中元素的高亮显示
+  function updateSelectedHighlight(element) {
+    console.log("updateSelectedHighlight called with:", element);
+    if (!element) {
+      selectedBox.style.display = "none";
+      selectedLabel.style.display = "none";
+      selectedElement = null;
+      console.log("Cleared selected highlight");
+      return;
+    }
+    selectedElement = element;
+    var rect = element.getBoundingClientRect();
+    console.log("Selected element rect:", rect);
+
+    // 更新选中高亮框位置
+    selectedBox.style.display = "block";
+    selectedBox.style.left = "".concat(rect.left - 2, "px");
+    selectedBox.style.top = "".concat(rect.top - 2, "px");
+    selectedBox.style.width = "".concat(rect.width + 4, "px");
+    selectedBox.style.height = "".concat(rect.height + 4, "px");
+
+    // 更新选中标签位置和内容
+    selectedLabel.style.display = "block";
+    selectedLabel.textContent = "\u2713 <".concat(element.tagName.toLowerCase(), ">");
+
+    // 计算标签位置，确保不超出视窗
+    var labelTop = rect.top - 28;
+    var labelLeft = rect.left;
+
+    // 如果标签会超出顶部，显示在元素下方
+    if (labelTop < 5) {
+      labelTop = rect.bottom + 5;
+    }
+
+    // 如果标签会超出右侧，向左调整
+    var labelWidth = selectedLabel.offsetWidth || 100; // 预估宽度
+    if (labelLeft + labelWidth > window.innerWidth - 10) {
+      labelLeft = window.innerWidth - labelWidth - 10;
+    }
+    selectedLabel.style.left = "".concat(Math.max(5, labelLeft), "px");
+    selectedLabel.style.top = "".concat(labelTop, "px");
+    console.log("Selected highlight positioned at:", {
+      left: selectedBox.style.left,
+      top: selectedBox.style.top,
+      width: selectedBox.style.width,
+      height: selectedBox.style.height
+    });
+  }
+  function getElementSelector(element) {
+    if (!(element instanceof Element)) throw new Error('Argument must be a DOM element');
+    var segments = [];
+    var current = element;
+    while (current !== document.documentElement) {
+      var selector = '';
+      // 优先检查唯一ID
+      if (current.id && document.querySelectorAll("#".concat(current.id)).length === 1) {
+        segments.unshift("#".concat(current.id));
+        break; // ID唯一，无需继续向上
+      }
+
+      // 生成类名选择器（取第一个有效类名）
+      var classes = Array.from(current.classList).filter(function (c) {
+        return !c.startsWith('js-');
+      });
+      var className = classes.length > 0 ? ".".concat(classes[0]) : '';
+
+      // 生成位置索引（nth-child）
+      var tag = current.tagName.toLowerCase();
+      if (!className) {
+        var siblings = Array.from(current.parentNode.children);
+        var index = siblings.findIndex(function (el) {
+          return el === current;
+        }) + 1;
+        selector = "".concat(tag, ":nth-child(").concat(index, ")");
+      } else {
+        selector = className;
+      }
+      segments.unshift(selector);
+      current = current.parentElement;
+    }
+
+    // 处理根元素
+    if (current === document.documentElement) {
+      segments.unshift('html');
+    }
+    return segments.join(' > ');
+  }
+
+  // 获取元素文本内容
+  function getElementText(element) {
+    var _element$textContent;
+    if (element.tagName === "INPUT") {
+      return element.value || element.placeholder || "";
+    }
+    if (element.tagName === "TEXTAREA") {
+      return element.value || element.placeholder || "";
+    }
+    var text = ((_element$textContent = element.textContent) === null || _element$textContent === void 0 ? void 0 : _element$textContent.trim()) || "";
+    return text.length > 50 ? text.substring(0, 50) + "..." : text;
+  }
+
+  // 获取元素属性信息
+  function getElementAttributes(element) {
+    var attrs = {};
+    for (var i = 0; i < element.attributes.length; i++) {
+      var attr = element.attributes[i];
+      attrs[attr.name] = attr.value;
+    }
+    return attrs;
+  }
+
+  // 鼠标悬停事件处理
+  function handleMouseOver(e) {
+    if (!highlightEnabled) return;
+    var target = e.target;
+    if (!target || target === overlay || target === highlightBox || target === tagLabel || target === selectedBox || target === selectedLabel) {
+      return;
+    }
+
+    // 避免高亮 html 和 body 元素
+    if (target === document.documentElement || target === document.body) {
+      return;
+    }
+
+    // 如果是已选中的元素，不显示悬停高亮
+    if (target === selectedElement) {
+      highlightBox.style.display = "none";
+      tagLabel.style.display = "none";
+      return;
+    }
+    var rect = target.getBoundingClientRect();
+    var selector = getElementSelector(target);
+    var text = getElementText(target);
+    var attributes = getElementAttributes(target);
+
+    // 更新悬停高亮框位置
+    highlightBox.style.display = "block";
+    highlightBox.style.left = "".concat(rect.left - 2, "px");
+    highlightBox.style.top = "".concat(rect.top - 2, "px");
+    highlightBox.style.width = "".concat(rect.width + 4, "px");
+    highlightBox.style.height = "".concat(rect.height + 4, "px");
+
+    // 更新标签位置和内容
+    tagLabel.style.display = "block";
+    tagLabel.textContent = "<".concat(target.tagName.toLowerCase(), ">");
+
+    // 计算标签位置，确保不超出视窗
+    var labelTop = rect.top - 22;
+    var labelLeft = rect.left;
+
+    // 如果标签会超出顶部，显示在元素下方
+    if (labelTop < 0) {
+      labelTop = rect.bottom + 5;
+    }
+
+    // 如果标签会超出右侧，向左调整
+    if (labelLeft + tagLabel.offsetWidth > window.innerWidth) {
+      labelLeft = window.innerWidth - tagLabel.offsetWidth - 5;
+    }
+    tagLabel.style.left = "".concat(Math.max(0, labelLeft), "px");
+    tagLabel.style.top = "".concat(labelTop, "px");
+
+    // 发送消息到父窗口
+    var elementInfo = {
+      tagName: target.tagName.toLowerCase(),
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y
+      },
+      selector: selector,
+      text: text,
+      attributes: attributes,
+      url: window.location.href,
+      path: window.location.pathname,
+      timestamp: Date.now()
+    };
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-hover",
+        data: elementInfo,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 鼠标离开事件处理
+  function handleMouseOut(e) {
+    if (!highlightEnabled) return;
+    var relatedTarget = e.relatedTarget;
+
+    // 如果鼠标移动到高亮相关元素上，不隐藏高亮
+    if (relatedTarget && (relatedTarget === highlightBox || relatedTarget === tagLabel || relatedTarget === overlay || relatedTarget === selectedBox || relatedTarget === selectedLabel)) {
+      return;
+    }
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-hover",
+        data: null,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 点击事件处理
+  function handleClick(e) {
+    var target = e.target;
+    if (!target || target === overlay || target === highlightBox || target === tagLabel || target === selectedBox || target === selectedLabel) {
+      return;
+    }
+
+    // 避免处理 html 和 body 元素
+    if (target === document.documentElement || target === document.body) {
+      return;
+    }
+
+    // 检查是否是交互元素，这些元素需要保留默认行为
+    var isInteractiveElement = ['input', 'textarea', 'select', 'button', 'a'].includes(target.tagName.toLowerCase());
+
+    // 如果高亮功能启用，对于非交互元素阻止默认行为和事件传播
+    if (highlightEnabled) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    var rect = target.getBoundingClientRect();
+    var selector = getElementSelector(target);
+    var text = getElementText(target);
+    var attributes = getElementAttributes(target);
+    console.log("Element clicked:", {
+      tagName: target.tagName,
+      selector: selector,
+      rect: rect
+    });
+
+    // 立即更新选中高亮
+    updateSelectedHighlight(target);
+
+    // 隐藏悬停高亮，因为现在是选中状态
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    var elementInfo = {
+      tagName: target.tagName.toLowerCase(),
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height,
+        x: rect.x,
+        y: rect.y
+      },
+      selector: selector,
+      text: text,
+      attributes: attributes,
+      url: window.location.href,
+      path: window.location.pathname,
+      timestamp: Date.now()
+    };
+    try {
+      window.parent.postMessage({
+        type: "iframe-element-click",
+        data: elementInfo,
+        source: "iframe-highlight-injector"
+      }, "*");
+    } catch (error) {
+      console.warn("无法发送消息到父窗口:", error);
+    }
+  }
+
+  // 监听来自父窗口的消息
+  function handleParentMessage(event) {
+    console.log("Received message from parent:", event.data);
+    if (event.data.type === "iframe-highlight-toggle") {
+      var enabled = event.data.enabled;
+      console.log("Highlight toggle:", enabled);
+      if (enabled) {
+        enableHighlight();
+      } else {
+        disableHighlight();
+      }
+    } else if (event.data.type === "enable-iframe-highlight") {
+      console.log("Enable iframe highlight");
+      enableHighlight();
+    } else if (event.data.type === "disable-iframe-highlight") {
+      console.log("Disable iframe highlight");
+      disableHighlight();
+    } else if (event.data.type === "toggle-iframe-highlight") {
+      var _enabled = event.data.enabled !== undefined ? event.data.enabled : !highlightEnabled;
+      console.log("Toggle iframe highlight to:", _enabled);
+      if (_enabled) {
+        enableHighlight();
+      } else {
+        disableHighlight();
+      }
+    } else if (event.data.type === "update-selected-element") {
+      var selector = event.data.selector;
+      console.log("Update selected element with selector:", selector);
+      if (selector) {
+        try {
+          var element = document.querySelector(selector);
+          console.log("Found element by selector:", element);
+          updateSelectedHighlight(element);
+        } catch (error) {
+          console.warn("Failed to select element:", error);
+          updateSelectedHighlight(null);
+        }
+      } else {
+        updateSelectedHighlight(null);
+      }
+    } else if (event.data.type === "clear-selected-element") {
+      console.log("Clear selected element");
+      updateSelectedHighlight(null);
+    }
+  }
+
+  // 启用高亮功能
+  function enableHighlight() {
+    console.log("Enabling highlight");
+    document.addEventListener("mouseover", handleMouseOver, true);
+    document.addEventListener("mouseout", handleMouseOut, true);
+    document.addEventListener("click", handleClick, true);
+    highlightEnabled = true;
+    overlay.style.display = "block";
+  }
+
+  // 禁用高亮功能
+  function disableHighlight() {
+    console.log("Disabling highlight");
+    highlightEnabled = false;
+    // 保持事件监听器，但通过 highlightEnabled 变量控制行为
+    // 这样可以保留选中状态的显示
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    // 不隐藏 selectedBox 和 selectedLabel，保留选中状态
+  }
+
+  // 完全禁用高亮功能（移除所有监听器）
+  function fullyDisableHighlight() {
+    console.log("Fully disabling highlight");
+    highlightEnabled = false;
+    document.removeEventListener("mouseover", handleMouseOver, true);
+    document.removeEventListener("mouseout", handleMouseOut, true);
+    document.removeEventListener("click", handleClick, true);
+    overlay.style.display = "none";
+    highlightBox.style.display = "none";
+    tagLabel.style.display = "none";
+    selectedBox.style.display = "none";
+    selectedLabel.style.display = "none";
+  }
+
+  // 添加事件监听
+  enableHighlight();
+  window.addEventListener("message", handleParentMessage);
+
+  // 暴露全局函数供外部调用
+  window.__iframeHighlightControl = {
+    enable: enableHighlight,
+    disable: disableHighlight,
+    fullyDisable: fullyDisableHighlight,
+    isEnabled: function isEnabled() {
+      return highlightEnabled;
+    },
+    getSelectedElement: function getSelectedElement() {
+      return selectedElement;
+    },
+    updateSelected: updateSelectedHighlight,
+    // 通过消息发送开关控制
+    sendToggleMessage: function sendToggleMessage(enabled) {
+      window.parent.postMessage({
+        type: 'iframe-highlight-status',
+        enabled: enabled || highlightEnabled,
+        source: 'iframe-highlight-injector'
+      }, '*');
+    }
+  };
+
+  // 通知父窗口脚本已加载
+  try {
+    window.parent.postMessage({
+      type: "iframe-highlight-ready",
+      data: {
+        url: window.location.href,
+        userAgent: navigator.userAgent,
+        timestamp: Date.now()
+      },
+      source: "iframe-highlight-injector"
+    }, "*");
+  } catch (error) {
+    console.warn("无法发送就绪消息到父窗口:", error);
+  }
+
+  // 清理函数
+  window.__iframeHighlightCleanup = function () {
+    fullyDisableHighlight();
+    window.removeEventListener("message", handleParentMessage);
+    if (overlay.parentElement) {
+      overlay.parentElement.removeChild(overlay);
+    }
+    delete window.__iframeHighlightInitialized;
+    delete window.__iframeHighlightCleanup;
+  };
+})();
+
+</script>
+</body>
+</html>
